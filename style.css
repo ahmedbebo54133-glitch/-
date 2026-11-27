@@ -12,16 +12,26 @@
   --dark: #10182c;
 }
 
+html,
 body {
-  min-height: 100vh;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   background: var(--dark);
-  font-family: "Tahoma", sans-serif;
-  overflow-x: hidden;
+  font-family: Tahoma, sans-serif;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  overscroll-behavior: none;
 }
 
 .screen {
   width: 100%;
-  min-height: 100vh;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .hidden {
@@ -34,31 +44,43 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
-  background:
-    radial-gradient(ellipse at center, #293a63, #10182c 75%);
+  width: 100vw;
+  height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+  background: #10182c;
 }
+
+/* حاوية الصورة: تناسب الشاشة بالكامل */
 
 .artboard {
   position: relative;
-  width: min(100%, 1672px);
+
+  width: min(100vw, 177.69dvh);
+  height: min(100dvh, 56.28vw);
+
   aspect-ratio: 1672 / 941;
+
   overflow: hidden;
-  border-radius: 16px;
-  box-shadow: 0 15px 60px #0008;
+  border-radius: 0;
+  flex: none;
 }
 
 .main-art {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .hotspots {
   position: absolute;
   inset: 0;
 }
+
+/* الأزرار */
 
 .hotspot {
   position: absolute;
@@ -68,6 +90,7 @@ body {
   cursor: pointer;
   border-radius: 12px;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: .2s ease;
 }
 
@@ -76,7 +99,7 @@ body {
   outline-offset: 3px;
 }
 
-/* بطاقات الشخصيات */
+/* الشخصيات */
 
 .character {
   top: 51.5%;
@@ -157,8 +180,6 @@ body {
   height: 9%;
 }
 
-/* تفاعل الأزرار */
-
 .hotspot:active {
   background: rgba(255,255,255,.12);
   transform: scale(.96);
@@ -229,7 +250,7 @@ body {
   margin-top: 15px;
 }
 
-/* رسائل التنبيه */
+/* التنبيهات */
 
 .toast {
   position: fixed;
@@ -254,24 +275,27 @@ body {
   transform: translate(-50%, 0);
 }
 
+/* رسالة تدوير الهاتف */
+
+@media (orientation: portrait) {
+  #home-screen {
+    display: none !important;
+  }
+
+  #world-screen {
+    display: none !important;
+  }
+}
+
 /* الشاشات الصغيرة */
 
 @media (max-width: 600px) {
-  #home-screen {
-    padding: 5px;
-    align-items: flex-start;
-  }
-
-  .artboard {
-    border-radius: 8px;
-  }
-
   .character {
     border-width: 1px;
   }
 
   .hotspot {
-    border-radius: 7px;
+    border-radius: 6px;
   }
 
   .world-header h2 {
