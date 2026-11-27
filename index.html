@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10182c">
+  <title>TWO WORLDS</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main id="home-screen" class="screen">
+    <div class="artboard">
+
+      <img
+        src="two-worlds-screen.png"
+        class="main-art"
+        alt="TWO WORLDS"
+      >
+
+      <div class="hotspots">
+
+        <!-- اختيار محمد -->
+        <button class="hotspot character mohamed"
+          data-character="mohamed"
+          aria-label="اختيار محمد"></button>
+
+        <!-- اختيار رحمة -->
+        <button class="hotspot character rahma"
+          data-character="rahma"
+          aria-label="اختيار رحمة"></button>
+
+        <!-- الفصل الأول -->
+        <button class="hotspot chapter"
+          data-action="chapter"
+          aria-label="الجزيرة الرئيسية"></button>
+
+        <!-- الإعدادات -->
+        <button class="hotspot settings"
+          data-action="settings"
+          aria-label="الإعدادات"></button>
+
+        <!-- ابدأ المغامرة -->
+        <button class="hotspot start"
+          data-action="start"
+          aria-label="ابدأ المغامرة"></button>
+
+        <!-- القائمة السفلية -->
+        <button class="hotspot library"
+          data-action="library"
+          aria-label="المكتبة"></button>
+
+        <button class="hotspot home"
+          data-action="home"
+          aria-label="منزلنا"></button>
+
+        <button class="hotspot achievements"
+          data-action="achievements"
+          aria-label="الإنجازات"></button>
+
+        <button class="hotspot shared"
+          data-action="shared"
+          aria-label="العالم المشترك"></button>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- شاشة العالم -->
+  <main id="world-screen" class="screen hidden">
+    <header class="world-header">
+      <button id="back-home">← العودة</button>
+      <h2 id="world-title">عالمنا المشترك</h2>
+    </header>
+
+    <section class="world-content">
+      <div class="world-symbol">✦</div>
+      <h1>TWO WORLDS</h1>
+      <p id="world-description">
+        هنا تبدأ حكايتنا...
+      </p>
+      <span class="coming-soon">العالم قيد التجهيز</span>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
