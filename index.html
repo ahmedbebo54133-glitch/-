@@ -35,6 +35,7 @@
       background: #090b1a;
     }
 
+    /* إشعار لطيف في الوضع الطولي على الموبايل لتدوير الجهاز عرضياً */
     .rotate-hint {
       display: none;
       position: fixed;
@@ -80,6 +81,7 @@
       }
     }
 
+    /* في الوضع العرضي: ملء الشاشة بالكامل بدون أشرطة سوداء مزعجة */
     .screen-frame {
       position: relative;
       width: 100%;
@@ -88,60 +90,56 @@
       user-select: none;
     }
 
+    /* إذا كانت الشاشة أعرض بكثير من 16:9 نحافظ على التناسب الأفضل */
     @media (min-aspect-ratio: 16/9) {
       .screen-frame {
         background-size: 100% 100%;
       }
     }
 
-    /* حقول الإدخال المضبوطة داخل الكبسولات المرسومة */
+    /* حقول الإدخال فوق الخانات المرسومة */
     .hit-input {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(14, 12, 38, 0.02);
-      border: none;
+      background: rgba(15, 12, 40, 0.08);
+      border: 1.5px solid transparent;
       border-radius: 999px;
       color: #ffffff;
-      font-size: clamp(12px, 1.45vw, 22px);
+      font-size: clamp(12px, 1.4vw, 22px);
       font-weight: 600;
-      line-height: 1;
       outline: none;
-      transition: background 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .hit-input:focus {
-      background: rgba(18, 28, 72, 0.36);
-      box-shadow: inset 0 0 12px rgba(96, 185, 255, 0.35);
+      background: rgba(20, 18, 58, 0.62);
+      border-color: rgba(120, 195, 255, 0.9);
+      box-shadow: 0 0 14px rgba(72, 165, 255, 0.5);
     }
 
-    /* حقل اسم المستخدم */
     #usernameInput {
-      top: 47.3%;
-      left: 76.2%;
-      width: 24.5%;
-      height: 7.4%;
-      padding: 0 14px;
-      text-align: right;
+      top: 47.2%;
+      left: 77.2%;
+      width: 27%;
+      height: 6.6%;
+      padding: 0 38px 0 14px;
     }
 
-    /* حقل كلمة المرور */
     #passwordInput {
-      top: 56.7%;
-      left: 75.8%;
-      width: 23.2%;
-      height: 7.4%;
-      padding: 0 14px;
-      text-align: right;
+      top: 56.6%;
+      left: 77.2%;
+      width: 27%;
+      height: 6.6%;
+      padding: 0 38px 0 40px;
     }
 
-    /* زر إظهار / إخفاء كلمة المرور */
     #togglePasswordBtn {
       position: absolute;
-      top: 56.7%;
+      top: 56.6%;
       left: 88.8%;
       transform: translate(-50%, -50%);
       width: 3.6%;
-      height: 6.8%;
+      height: 6.2%;
       background: transparent;
       border: none;
       border-radius: 50%;
@@ -307,6 +305,7 @@
   </div>
 
   <script>
+    // محاولة طلب الوضع العرضي وملء الشاشة عند التفاعل على الموبايل
     async function requestLandscapeMode() {
       try {
         if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
@@ -315,7 +314,9 @@
         if (screen.orientation && screen.orientation.lock) {
           await screen.orientation.lock("landscape");
         }
-      } catch {}
+      } catch {
+        // بعض المتصفحات تمنع القفل البرمجي إلا بعد تدوير الجهاز يدوياً
+      }
     }
 
     document.getElementById("forceLandscapeBtn").addEventListener("click", requestLandscapeMode);
