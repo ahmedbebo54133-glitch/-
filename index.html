@@ -97,40 +97,44 @@
       }
     }
 
-    /* حقول الإدخال فوق الخانات المرسومة */
+    /* حقول الإدخال المضبوطة داخل الكبسولات المرسومة */
     .hit-input {
       position: absolute;
       transform: translate(-50%, -50%);
-      background: rgba(15, 12, 40, 0.08);
-      border: 1.5px solid transparent;
+      background: rgba(14, 12, 38, 0.02);
+      border: none;
       border-radius: 999px;
       color: #ffffff;
-      font-size: clamp(12px, 1.4vw, 22px);
+      font-size: clamp(12px, 1.45vw, 22px);
       font-weight: 600;
+      line-height: 1;
       outline: none;
-      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .hit-input:focus {
-      background: rgba(20, 18, 58, 0.62);
-      border-color: rgba(120, 195, 255, 0.9);
-      box-shadow: 0 0 14px rgba(72, 165, 255, 0.5);
+      background: rgba(18, 28, 72, 0.36);
+      box-shadow: inset 0 0 12px rgba(96, 185, 255, 0.35);
     }
 
+    /* حقل اسم المستخدم */
     #usernameInput {
-      top: 47.2%;
-      left: 77.2%;
-      width: 27%;
-      height: 6.6%;
-      padding: 0 38px 0 14px;
+      top: 47.3%;
+      left: 76.2%;
+      width: 24.5%;
+      height: 7.4%;
+      padding: 0 14px;
+      text-align: right;
     }
 
+    /* حقل كلمة المرور */
     #passwordInput {
-      top: 56.6%;
-      left: 77.2%;
-      width: 27%;
-      height: 6.6%;
-      padding: 0 38px 0 40px;
+      top: 56.7%;
+      left: 75.8%;
+      width: 23.2%;
+      height: 7.4%;
+      padding: 0 14px;
+      text-align: right;
     }
 
     #togglePasswordBtn {
@@ -323,6 +327,163 @@
     document.addEventListener("pointerdown", requestLandscapeMode, { once: true });
   </script>
 
-  <script type="module" src="./login.js"></script>
+  <script type="module">
+    import { auth } from "./firebase.js";
+    import {
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    // عدّل البريدين التاليين ليتطابقا مع حسابي محمد ورحمة في Firebase Authentication
+    const MOHAMED_EMAIL = "mohamed@twoworlds.local";
+    const RAHMA_EMAIL = "rahma@twoworlds.local";
+
+    const USER_ALIASES = {
+      "mohamed": MOHAMED_EMAIL,
+      "محمد": MOHAMED_EMAIL,
+      "rahma": RAHMA_EMAIL,
+      "رحمة": RAHMA_EMAIL
+    };
+
+    const ALLOWED_EMAILS = new Set([MOHAMED_EMAIL, RAHMA_EMAIL]);
+
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+    const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+    const musicToggleBtn = document.getElementById("musicToggleBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsModal = document.getElementById("settingsModal");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const statusToast = document.getElementById("statusToast");
+
+    const introAudio = new Audio("./intro-music.mp3");
+    introAudio.loop = true;
+    introAudio.volume = 0.35;
+
+    let isRedirecting = false;
+
+    function showMessage(text, isError = false) {
+      statusToast.textContent = text;
+      statusToast.className = isError ? "status-toast show error" : "status-toast show";
+      clearTimeout(showMessage._timer);
+      showMessage._timer = setTimeout(() => {
+        statusToast.className = "status-toast";
+      }, 4000);
+    }
+
+    function resolveEmail(rawValue) {
+      const trimmed = rawValue.trim();
+      const lower = trimmed.toLowerCase();
+      if (lower.includes("@")) return lower;
+      return USER_ALIASES[lower] || USER_ALIASES[trimmed] || "";
+    }
+
+    function enterWorld(userEmail) {
+      if (isRedirecting) return;
+      isRedirecting = true;
+      const playerKey = userEmail === MOHAMED_EMAIL ? "mohamed" : "rahma";
+      sessionStorage.setItem("twoworlds_player", playerKey);
+      window.location.href = "./world.html";
+    }
+
+    togglePasswordBtn.addEventListener("click", () => {
+      const isPassword = passwordInput.type === "password";
+      passwordInput.type = isPassword ? "text" : "password";
+      showMessage(isPassword ? "كلمة المرور ظاهرة" : "كلمة المرور مخفية");
+    });
+
+    musicToggleBtn.addEventListener("click", async () => {
+      try {
+        if (introAudio.paused) {
+          await introAudio.play();
+          musicToggleBtn.classList.add("playing");
+          showMessage("تم تشغيل موسيقى البداية");
+        } else {
+          introAudio.pause();
+          musicToggleBtn.classList.remove("playing");
+          showMessage("تم إيقاف الموسيقى");
+        }
+      } catch {
+        showMessage("أضف ملف intro-music.mp3 لتشغيل موسيقى شاشة الدخول", true);
+      }
+    });
+
+    settingsBtn.addEventListener("click", () => {
+      settingsModal.classList.add("open");
+    });
+
+    closeSettingsBtn.addEventListener("click", () => {
+      settingsModal.classList.remove("open");
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = resolveEmail(usernameInput.value);
+      const password = passwordInput.value;
+
+      if (!email) {
+        showMessage("هذا الاسم غير مسجل ضمن حسابي محمد ورحمة", true);
+        return;
+      }
+
+      if (!password) {
+        showMessage("يرجى إدخال كلمة المرور", true);
+        return;
+      }
+
+      loginSubmitBtn.disabled = true;
+      showMessage("جاري التحقق من الحساب...");
+
+      try {
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        const signedEmail = (credential.user.email || "").toLowerCase();
+
+        if (!ALLOWED_EMAILS.has(signedEmail)) {
+          await signOut(auth);
+          showMessage("هذا الحساب غير مصرح له بالدخول إلى TWO WORLDS", true);
+          loginSubmitBtn.disabled = false;
+          return;
+        }
+
+        showMessage("أهلاً بك في عالمكما.. جاري الدخول");
+        setTimeout(() => enterWorld(signedEmail), 500);
+      } catch (err) {
+        console.error("Login error:", err);
+        showMessage("بيانات الدخول غير صحيحة أو تعذر الاتصال بالخادم", true);
+        loginSubmitBtn.disabled = false;
+      }
+    });
+
+    forgotPasswordBtn.addEventListener("click", async () => {
+      const email = resolveEmail(usernameInput.value);
+      if (!email) {
+        showMessage("اكتب اسم المستخدم أو البريد أولاً لإرسال رابط الاستعادة", true);
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showMessage("تم إرسال رابط استعادة كلمة المرور إلى البريد المسجل");
+      } catch (err) {
+        console.error("Reset error:", err);
+        showMessage("تعذر إرسال رابط الاستعادة، تحقق من البريد الإلكتروني", true);
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      const signedEmail = (user.email || "").toLowerCase();
+      if (!ALLOWED_EMAILS.has(signedEmail)) {
+        await signOut(auth);
+        showMessage("هذا الحساب غير مصرح له بالدخول إلى TWO WORLDS", true);
+      }
+    });
+  </script>
 </body>
 </html>
