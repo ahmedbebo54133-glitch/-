@@ -5,300 +5,234 @@
   box-sizing: border-box;
 }
 
-:root {
-  --gold: #e8c47d;
-  --blue: #55aaff;
-  --pink: #ee82c4;
-  --dark: #10182c;
-}
-
 html,
 body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: var(--dark);
+  background: #10182c;
   font-family: Tahoma, sans-serif;
+  overscroll-behavior: none;
 }
 
 body {
   position: fixed;
   inset: 0;
-  overscroll-behavior: none;
 }
 
-.screen {
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  overflow: hidden;
+button,
+input {
+  font: inherit;
 }
 
 .hidden {
   display: none !important;
 }
 
-/* شاشة البداية */
+/* شاشة الدخول */
 
-#home-screen {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+#login-screen {
   width: 100vw;
   height: 100dvh;
-  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   overflow: hidden;
   background: #10182c;
 }
 
-/* حاوية الصورة: تناسب الشاشة بالكامل */
+/* مساحة الصورة الأصلية */
 
 .artboard {
   position: relative;
-
   width: min(100vw, 177.69dvh);
   height: min(100dvh, 56.28vw);
-
   aspect-ratio: 1672 / 941;
-
   overflow: hidden;
-  border-radius: 0;
-  flex: none;
+  flex-shrink: 0;
 }
 
-.main-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
-.hotspots {
+.background-art {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
+  user-select: none;
+  pointer-events: none;
 }
 
-/* الأزرار */
+/* حقول الدخول */
 
-.hotspot {
+.login-input {
   position: absolute;
-  display: block;
+  z-index: 5;
+  height: 8.2%;
+  width: 29.6%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  text-align: center;
+  direction: rtl;
+  font-size: clamp(11px, 1.25vw, 21px);
+  padding: 0 4%;
+  caret-color: #ffffff;
+}
+
+.login-input::placeholder {
+  color: transparent;
+}
+
+.login-input:focus {
+  text-shadow: 0 0 8px #ffffff88;
+}
+
+.username {
+  left: 62.2%;
+  top: 42.5%;
+}
+
+.password {
+  left: 62.2%;
+  top: 52.7%;
+  padding-left: 7%;
+}
+
+/* الأزرار الشفافة فوق الصورة */
+
+.overlay-button {
+  position: absolute;
+  z-index: 6;
   border: 0;
   background: transparent;
   cursor: pointer;
-  border-radius: 12px;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  transition: .2s ease;
 }
 
-.hotspot:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 3px;
+.overlay-button:active {
+  background: #ffffff18;
+  transform: scale(.97);
 }
 
-/* الشخصيات */
+/* زر العين */
 
-.character {
-  top: 51.5%;
-  height: 29%;
-  width: 11.5%;
-  border: 2px solid transparent;
-}
-
-.mohamed {
-  left: 3.1%;
-}
-
-.rahma {
-  left: 15.2%;
-}
-
-.mohamed.selected {
-  border-color: var(--blue);
-  box-shadow: 0 0 22px var(--blue);
-}
-
-.rahma.selected {
-  border-color: var(--pink);
-  box-shadow: 0 0 22px var(--pink);
-}
-
-/* الأزرار الرئيسية */
-
-.chapter {
-  right: 6.5%;
-  top: 2.5%;
-  width: 17%;
-  height: 8%;
-}
-
-.settings {
-  right: .8%;
-  top: 2%;
-  width: 5.5%;
-  height: 9%;
+.password-eye {
+  left: 87.5%;
+  top: 52.7%;
+  width: 4.2%;
+  height: 8.2%;
   border-radius: 50%;
 }
 
-.start {
-  right: 1.5%;
-  top: 74.5%;
-  width: 22%;
+/* زر الدخول الأزرق */
+
+.login-submit {
+  left: 61.8%;
+  top: 63.6%;
+  width: 30.2%;
+  height: 9.5%;
+  border-radius: 25px;
+}
+
+/* زر الموسيقى */
+
+.music-button {
+  left: 1.5%;
+  top: 2%;
+  width: 6.5%;
   height: 10%;
+  border-radius: 50%;
 }
 
-/* القائمة السفلية */
+/* الإعدادات */
 
-.library {
-  right: 29.5%;
-  bottom: 1%;
-  width: 7%;
-  height: 9%;
+.settings-button {
+  right: 1.5%;
+  top: 1.5%;
+  width: 6.5%;
+  height: 10%;
+  border-radius: 50%;
 }
 
-.home {
-  right: 21%;
-  bottom: 1%;
-  width: 7%;
-  height: 9%;
+/* رسائل تسجيل الدخول */
+
+.login-message {
+  position: absolute;
+  z-index: 10;
+  left: 62%;
+  top: 74%;
+  width: 30%;
+  min-height: 4%;
+  text-align: center;
+  color: #ffffff;
+  font-size: clamp(10px, 1vw, 16px);
+  pointer-events: none;
 }
 
-.achievements {
-  right: 12.5%;
-  bottom: 1%;
-  width: 7%;
-  height: 9%;
+.login-message.error {
+  color: #ff9d9d;
 }
 
-.shared {
-  right: 1%;
-  bottom: 1%;
-  width: 10%;
-  height: 9%;
+.login-message.success {
+  color: #9effce;
 }
 
-.hotspot:active {
-  background: rgba(255,255,255,.12);
-  transform: scale(.96);
-}
+/* شاشة الترحيب */
 
-/* شاشة العالم */
-
-#world-screen {
+#game-screen {
+  width: 100vw;
+  height: 100dvh;
   color: white;
   background:
-    radial-gradient(circle at 50% 35%, #354c78, #10182c 75%);
-  padding: 20px;
-}
-
-.world-header {
+    radial-gradient(circle at center, #344c79, #10182c);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  max-width: 1100px;
-  margin: auto;
-}
-
-.world-header h2 {
-  font-size: 20px;
-}
-
-.world-header button {
-  padding: 12px 18px;
-  border-radius: 12px;
-  border: 1px solid #d9bd82;
-  color: white;
-  background: #253755;
-  cursor: pointer;
-}
-
-.world-content {
-  min-height: 75vh;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 18px;
 }
 
-.world-content h1 {
-  color: var(--gold);
+.welcome-content {
+  padding: 25px;
+}
+
+.welcome-content h1 {
+  color: #e8c47d;
+  font-size: clamp(30px, 6vw, 65px);
   letter-spacing: 5px;
-  font-size: clamp(28px, 6vw, 65px);
 }
 
-.world-symbol {
-  font-size: 65px;
-  color: var(--pink);
+.welcome-content h2 {
+  margin-top: 25px;
+  font-size: 25px;
 }
 
-.world-content p {
-  color: #e4e8f5;
-  font-size: 18px;
-}
-
-.coming-soon {
-  color: var(--gold);
-  border: 1px solid #d5b77c;
-  padding: 12px 25px;
-  border-radius: 30px;
+.welcome-content p {
   margin-top: 15px;
+  color: #e2d7ee;
 }
 
-/* التنبيهات */
+.loading-world {
+  color: #e8c47d !important;
+}
 
-.toast {
-  position: fixed;
-  bottom: 22px;
-  left: 50%;
-  transform: translate(-50%, 20px);
-  padding: 13px 22px;
+#logout-button {
+  margin-top: 35px;
+  padding: 13px 30px;
+  border: 1px solid #e8c47d;
   border-radius: 30px;
-  background: #263957;
-  border: 1px solid var(--gold);
   color: white;
-  opacity: 0;
-  pointer-events: none;
-  transition: .25s;
-  z-index: 100;
-  text-align: center;
-  max-width: 90%;
+  background: #293d60;
+  cursor: pointer;
 }
 
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-/* رسالة تدوير الهاتف */
+/* الوضع الطولي */
 
 @media (orientation: portrait) {
-  #home-screen {
+  #login-screen,
+  #game-screen {
     display: none !important;
-  }
-
-  #world-screen {
-    display: none !important;
-  }
-}
-
-/* الشاشات الصغيرة */
-
-@media (max-width: 600px) {
-  .character {
-    border-width: 1px;
-  }
-
-  .hotspot {
-    border-radius: 6px;
-  }
-
-  .world-header h2 {
-    font-size: 16px;
   }
 }

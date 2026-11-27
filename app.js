@@ -1,216 +1,153 @@
+import { auth } from "./firebase.js";
+import {
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-const homeScreen = document.getElementById("home-screen");
-const worldScreen = document.getElementById("world-screen");
-const toast = document.getElementById("toast");
+// ربط أسماء المستخدمين بالبريد الإلكتروني الخاص بكل حساب (عدّلها حسب حسابيكما الفعليين)
+const USER_ALIASES = {
+  "mohamed": "mohamed@twoworlds.local",
+  "محمد": "mohamed@twoworlds.local",
+  "rahma": "rahma@twoworlds.local",
+  "رحمة": "rahma@twoworlds.local"
+};
 
-let selectedCharacter = "mohamed";
+// قائمة الحسابات المسموح لها بالدخول فقط
+const ALLOWED_EMAILS = new Set([
+  "mohamed@twoworlds.local",
+  "rahma@twoworlds.local"
+]);
 
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
+const loginForm = document.getElementById("loginForm");
+const usernameInput = document.getElementById("usernameInput");
+const passwordInput = document.getElementById("passwordInput");
+const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
+const musicToggleBtn = document.getElementById("musicToggleBtn");
+const settingsBtn = document.getElementById("settingsBtn");
+const settingsModal = document.getElementById("settingsModal");
+const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+const statusToast = document.getElementById("statusToast");
 
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2200);
+// موسيقى هادئة اختيارية لشاشة الدخول (ضع ملف intro-music.mp3 في المجلد إذا أردت)
+const introAudio = new Audio("./intro-music.mp3");
+introAudio.loop = true;
+introAudio.volume = 0.35;
+
+function showMessage(text, isError = false) {
+  statusToast.textContent = text;
+  statusToast.className = isError ? "status-toast show error" : "status-toast show";
+  clearTimeout(showMessage._timer);
+  showMessage._timer = setTimeout(() => {
+    statusToast.className = "status-toast";
+  }, 4000);
 }
 
-// تشغيل ملء الشاشة
-async function enterGameMode() {
+function resolveEmail(rawValue) {
+  const cleaned = rawValue.trim().toLowerCase();
+  if (cleaned.includes("@")) return cleaned;
+  return USER_ALIASES[cleaned] || USER_ALIASES[rawValue.trim()] || "";
+}
+
+// إظهار / إخفاء كلمة المرور
+togglePasswordBtn.addEventListener("click", () => {
+  const isPassword = passwordInput.type === "password";
+  passwordInput.type = isPassword ? "text" : "password";
+  showMessage(isPassword ? "كلمة المرور ظاهرة" : "كلمة المرور مخفية");
+});
+
+// زر الموسيقى أعلى اليسار
+musicToggleBtn.addEventListener("click", async () => {
   try {
-    if (!document.fullscreenElement) {
-      await document.documentElement.requestFullscreen();
+    if (introAudio.paused) {
+      await introAudio.play();
+      musicToggleBtn.classList.add("playing");
+      showMessage("تم تشغيل موسيقى البداية");
+    } else {
+      introAudio.pause();
+      musicToggleBtn.classList.remove("playing");
+      showMessage("تم إيقاف الموسيقى");
     }
-
-    if (screen.orientation?.lock) {
-      await screen.orientation.lock("landscape");
-    }
-
-    showToast("تم تفعيل وضع اللعب 🎮");
-  } catch (error) {
-    showToast("المتصفح لا يسمح بملء الشاشة من هنا");
+  } catch {
+    showMessage("أضف ملف intro-music.mp3 لتشغيل موسيقى شاشة الدخول", true);
   }
-}
+});
 
-// إنشاء زر وضع اللعب
-function setupFullscreenButton() {
-  if (document.getElementById("fullscreen-game")) return;
+// زر الإعدادات أعلى اليمين
+settingsBtn.addEventListener("click", () => {
+  settingsModal.classList.add("open");
+});
 
-  const button = document.createElement("button");
-  button.id = "fullscreen-game";
-  button.textContent = "⛶";
-  button.title = "ملء الشاشة";
+closeSettingsBtn.addEventListener("click", () => {
+  settingsModal.classList.remove("open");
+});
 
-  button.style.cssText = `
-    position: fixed;
-    z-index: 10000;
-    top: 12px;
-    left: 12px;
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    border: 1px solid #e8c47d;
-    background: rgba(16,24,44,.85);
-    color: white;
-    font-size: 25px;
-    cursor: pointer;
-  `;
+// تسجيل الدخول
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-  button.addEventListener("click", enterGameMode);
-  document.body.appendChild(button);
-}
+  const email = resolveEmail(usernameInput.value);
+  const password = passwordInput.value;
 
-// طبقة طلب تدوير الشاشة
-function setupLandscapeMode() {
-  const overlay = document.createElement("div");
+  if (!email) {
+    showMessage("هذا الاسم غير مسجل ضمن حسابي محمد ورحمة", true);
+    return;
+  }
 
-  overlay.id = "rotate-screen";
-  overlay.innerHTML = `
-    <div class="rotate-card">
-      <div class="rotate-icon">📱</div>
-      <h2>اقلب هاتفك بالعرض</h2>
-      <p>عالم TWO WORLDS ينتظرك</p>
-      <button id="rotate-continue">متابعة</button>
-    </div>
-  `;
+  if (!password) {
+    showMessage("يرجى إدخال كلمة المرور", true);
+    return;
+  }
 
-  document.body.appendChild(overlay);
+  loginSubmitBtn.disabled = true;
+  showMessage("جاري التحقق من الحساب...");
 
-  const style = document.createElement("style");
+  try {
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    const userEmail = (credential.user.email || "").toLowerCase();
 
-  style.textContent = `
-    #rotate-screen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: #10182c;
-      color: white;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 25px;
-      direction: rtl;
-    }
-
-    .rotate-card { max-width: 340px; }
-    .rotate-icon {
-      font-size: 65px;
-      transform: rotate(90deg);
-      margin-bottom: 30px;
-    }
-
-    .rotate-card h2 {
-      color: #e8c47d;
-      margin-bottom: 14px;
-    }
-
-    .rotate-card p {
-      line-height: 1.8;
-      color: #d7deef;
-    }
-
-    #rotate-continue {
-      margin-top: 25px;
-      padding: 13px 30px;
-      border-radius: 25px;
-      border: 1px solid #e8c47d;
-      color: white;
-      background: #293d60;
-      font-size: 16px;
-    }
-
-    @media (orientation: portrait) {
-      #rotate-screen { display: flex; }
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  document.getElementById("rotate-continue")
-    .addEventListener("click", async () => {
-      await enterGameMode();
-    });
-}
-
-function selectCharacter(character) {
-  selectedCharacter = character;
-
-  document.querySelectorAll(".character").forEach(card => {
-    card.classList.toggle(
-      "selected",
-      card.dataset.character === character
-    );
-  });
-
-  showToast(
-    character === "mohamed"
-      ? "تم اختيار محمد ✨"
-      : "تم اختيار رحمة 💗"
-  );
-}
-
-function openWorld(title, description) {
-  enterGameMode();
-
-  document.getElementById("world-title").textContent = title;
-  document.getElementById("world-description").textContent = description;
-
-  homeScreen.classList.add("hidden");
-  worldScreen.classList.remove("hidden");
-}
-
-document.querySelectorAll(".hotspot").forEach(button => {
-  button.addEventListener("click", () => {
-    const character = button.dataset.character;
-    const action = button.dataset.action;
-
-    if (character) {
-      selectCharacter(character);
+    if (!ALLOWED_EMAILS.has(userEmail)) {
+      await signOut(auth);
+      showMessage("هذا الحساب غير مصرح له بالدخول إلى TWO WORLDS", true);
+      loginSubmitBtn.disabled = false;
       return;
     }
 
-    switch (action) {
-      case "start":
-        openWorld(
-          "الجزيرة الرئيسية",
-          "مرحبًا بكما في عالمكما... هنا تبدأ حكايتكما."
-        );
-        break;
-
-      case "chapter":
-        showToast("الفصل الأول: الجزيرة الرئيسية");
-        break;
-
-      case "settings":
-        showToast("الإعدادات هتكون متاحة قريبًا");
-        break;
-
-      case "library":
-        openWorld("المكتبة", "أسرار وكتب وألغاز تنتظر اكتشافكما.");
-        break;
-
-      case "home":
-        openWorld("منزلنا", "هنا سنبني بيتنا ونصمم عالمنا معًا.");
-        break;
-
-      case "achievements":
-        openWorld("الإنجازات", "كل خطوة جديدة تصنع ذكرى جديدة.");
-        break;
-
-      case "shared":
-        openWorld("العالم المشترك", "عالم واحد يجمع مغامرتينا.");
-        break;
-    }
-  });
+    showMessage("أهلاً بك في عالمكما.. جاري الدخول");
+    setTimeout(() => {
+      window.location.href = "./world.html"; // صفحة العالم الرئيسي للمرحلة التالية
+    }, 600);
+  } catch (err) {
+    console.error("Login error:", err);
+    showMessage("بيانات الدخول غير صحيحة أو تعذر الاتصال بالخادم", true);
+    loginSubmitBtn.disabled = false;
+  }
 });
 
-document.getElementById("back-home").addEventListener("click", () => {
-  worldScreen.classList.add("hidden");
-  homeScreen.classList.remove("hidden");
+// نسيت كلمة المرور
+forgotPasswordBtn.addEventListener("click", async () => {
+  const email = resolveEmail(usernameInput.value);
+  if (!email) {
+    showMessage("اكتب اسم المستخدم أو البريد أولاً لإرسال رابط الاستعادة", true);
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMessage("تم إرسال رابط استعادة كلمة المرور إلى البريد المسجل");
+  } catch (err) {
+    console.error("Reset error:", err);
+    showMessage("تعذر إرسال رابط الاستعادة، تحقق من البريد الإلكتروني", true);
+  }
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  setupLandscapeMode();
-  setupFullscreenButton();
+// تحويل تلقائي إذا كان المستخدم مسجلاً دخوله مسبقاً
+onAuthStateChanged(auth, (user) => {
+  if (user && ALLOWED_EMAILS.has((user.email || "").toLowerCase())) {
+    // يمكنك تفعيل السطر التالي عند جاهزية صفحة العالم:
+    // window.location.href = "./world.html";
+  }
 });
