@@ -37,22 +37,23 @@
       height: 100vh;
       width: 100dvw;
       height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
       background: #090b1a;
     }
 
+    /* نفس إطار Gemini، مع احتواء الصورة كاملة */
     .screen-frame {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-
+      position: relative;
       width: 100%;
       height: 100%;
+      flex: none;
 
       background-image: url("./login-screen.png");
       background-position: center center;
-      background-size: 100% 100%;
+      background-size: contain;
       background-repeat: no-repeat;
 
       overflow: hidden;
@@ -333,35 +334,6 @@
   </div>
 
   <script>
-    // ضبط أبعاد الصورة مع الحفاظ على نسبتها الأصلية
-    const loginImage = new Image();
-    loginImage.src = "./login-screen.png";
-
-    const screenFrame = document.getElementById("loginForm");
-
-    function fitLoginImage() {
-      if (!loginImage.naturalWidth || !loginImage.naturalHeight) return;
-
-      const imageWidth = loginImage.naturalWidth;
-      const imageHeight = loginImage.naturalHeight;
-
-      const scale = Math.min(
-        window.innerWidth / imageWidth,
-        window.innerHeight / imageHeight
-      );
-
-      screenFrame.style.width = `${imageWidth * scale}px`;
-      screenFrame.style.height = `${imageHeight * scale}px`;
-    }
-
-    loginImage.onload = fitLoginImage;
-
-    window.addEventListener("resize", fitLoginImage);
-
-    window.addEventListener("orientationchange", () => {
-      setTimeout(fitLoginImage, 250);
-    });
-
     async function requestLandscapeMode() {
       try {
         if (
