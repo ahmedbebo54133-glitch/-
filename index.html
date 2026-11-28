@@ -3,539 +3,129 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0,
+    maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#090b1a">
   <meta name="screen-orientation" content="landscape">
-  <meta name="x5-orientation" content="landscape">
+
   <title>TWO WORLDS</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: "Tajawal", "Cairo", sans-serif;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #090b1a;
-      overscroll-behavior: none;
-    }
-
-    body {
-      position: fixed;
-      inset: 0;
-    }
-
-    .login-stage {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      width: 100dvw;
-      height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: #090b1a;
-    }
-
-    /* نفس إطار Gemini، مع احتواء الصورة كاملة */
-    .screen-frame {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      flex: none;
-
-      background-image: url("./login-screen.png");
-      background-position: center center;
-      background-size: contain;
-      background-repeat: no-repeat;
-
-      overflow: hidden;
-      user-select: none;
-    }
-
-    .rotate-hint {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: radial-gradient(circle, #1b1744, #090b1a);
-      color: white;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      gap: 14px;
-    }
-
-    .rotate-hint h2 {
-      color: #ffe29a;
-      font-size: 20px;
-    }
-
-    .rotate-hint p {
-      color: #d9e2ff;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .rotate-hint button {
-      padding: 12px 22px;
-      border: none;
-      border-radius: 12px;
-      background: #2e6bff;
-      color: white;
-      font-weight: bold;
-    }
-
-    @media (orientation: portrait) and (max-width: 900px) {
-      .rotate-hint {
-        display: flex;
-      }
-    }
-
-    .hit-input {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      background: rgba(14, 12, 38, 0.02);
-      border: none;
-      border-radius: 999px;
-      color: white;
-      font-size: clamp(12px, 1.45vw, 22px);
-      font-weight: 600;
-      outline: none;
-    }
-
-    .hit-input:focus {
-      background: rgba(18, 28, 72, 0.36);
-      box-shadow: inset 0 0 12px rgba(96, 185, 255, 0.35);
-    }
-
-    #usernameInput {
-      top: 47.3%;
-      left: 76.2%;
-      width: 24.5%;
-      height: 7.4%;
-      padding: 0 14px;
-      text-align: right;
-    }
-
-    #passwordInput {
-      top: 56.7%;
-      left: 75.8%;
-      width: 23.2%;
-      height: 7.4%;
-      padding: 0 14px;
-      text-align: right;
-    }
-
-    #togglePasswordBtn {
-      position: absolute;
-      top: 56.6%;
-      left: 88.8%;
-      transform: translate(-50%, -50%);
-      width: 3.6%;
-      height: 6.2%;
-      border: none;
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    #loginSubmitBtn {
-      position: absolute;
-      top: 68.5%;
-      left: 77.2%;
-      transform: translate(-50%, -50%);
-      width: 34.5%;
-      height: 8.8%;
-      border: none;
-      border-radius: 14px;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    #loginSubmitBtn:active {
-      transform: translate(-50%, -50%) scale(.985);
-    }
-
-    #forgotPasswordBtn {
-      position: absolute;
-      top: 80.5%;
-      left: 77.2%;
-      transform: translate(-50%, -50%);
-      width: 22%;
-      height: 5.5%;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    #musicToggleBtn {
-      position: absolute;
-      top: 6.5%;
-      left: 4.3%;
-      transform: translate(-50%, -50%);
-      width: 5.8%;
-      height: 10%;
-      border: none;
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    #settingsBtn {
-      position: absolute;
-      top: 6.5%;
-      left: 95.7%;
-      transform: translate(-50%, -50%);
-      width: 5.8%;
-      height: 10%;
-      border: none;
-      border-radius: 50%;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .status-toast {
-      position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 30;
-      padding: 8px 18px;
-      border-radius: 999px;
-      background: rgba(14, 12, 36, .95);
-      border: 1px solid rgba(155, 185, 255, .45);
-      color: white;
-      font-size: 13px;
-      display: none;
-      max-width: 90%;
-      text-align: center;
-    }
-
-    .status-toast.show {
-      display: block;
-    }
-
-    .status-toast.error {
-      border-color: #ff6e82;
-      color: #ffd6dc;
-    }
-
-    .mini-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(5, 6, 18, .7);
-    }
-
-    .mini-modal.open {
-      display: flex;
-    }
-
-    .mini-modal-box {
-      width: min(88vw, 360px);
-      padding: 18px;
-      border-radius: 18px;
-      background: linear-gradient(160deg, #1b1642, #110e2b);
-      border: 1.5px solid rgba(215, 180, 95, .65);
-      color: white;
-      text-align: center;
-    }
-
-    .mini-modal-box h3 {
-      margin-bottom: 8px;
-      color: #ffe29a;
-    }
-
-    .mini-modal-box p {
-      margin-bottom: 14px;
-      color: #dce3ff;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .mini-modal-box button {
-      padding: 8px 20px;
-      border: none;
-      border-radius: 10px;
-      background: #3b7bff;
-      color: white;
-      font-weight: bold;
-    }
-  </style>
+  <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
 
+  <!-- رسالة تدوير الهاتف -->
   <div id="rotateHint" class="rotate-hint">
-    <h2>الوضع العرضي مطلوب لـ TWO WORLDS</h2>
-    <p>أدر هاتفك بالعرض لتجربة عالمكما.</p>
-    <button id="forceLandscapeBtn" type="button">
-      تفعيل ملء الشاشة
+    <div class="rotate-icon">↻</div>
+    <h2>TWO WORLDS</h2>
+    <p>أدر هاتفك بالعرض لتعيش عالمكما معًا</p>
+
+    <button id="rotateButton" type="button">
+      تشغيل الوضع العرضي
     </button>
   </div>
 
+  <!-- شاشة الدخول -->
   <main class="login-stage">
-    <form id="loginForm" class="screen-frame" autocomplete="on" novalidate>
 
+    <form id="loginForm" class="screen-frame" autocomplete="off">
+
+      <!-- اسم المستخدم -->
       <input
         id="usernameInput"
-        class="hit-input"
         type="text"
-        name="username"
+        autocomplete="username"
         aria-label="اسم المستخدم"
-        placeholder=""
-        required
+        spellcheck="false"
       >
 
+      <!-- كلمة المرور -->
       <input
         id="passwordInput"
-        class="hit-input"
         type="password"
-        name="password"
+        autocomplete="current-password"
         aria-label="كلمة المرور"
-        placeholder=""
-        required
       >
 
-      <button id="togglePasswordBtn" type="button" aria-label="إظهار كلمة المرور"></button>
+      <!-- إظهار وإخفاء كلمة المرور -->
+      <button
+        id="togglePasswordBtn"
+        type="button"
+        aria-label="إظهار كلمة المرور"
+      ></button>
 
-      <button id="loginSubmitBtn" type="submit" aria-label="دخول"></button>
+      <!-- زر الدخول -->
+      <button
+        id="loginSubmitBtn"
+        type="submit"
+        aria-label="دخول إلى عالمنا"
+      ></button>
 
-      <button id="forgotPasswordBtn" type="button" aria-label="استعادة كلمة المرور"></button>
+      <!-- استعادة كلمة المرور -->
+      <button
+        id="forgotPasswordBtn"
+        type="button"
+        aria-label="استعادة كلمة المرور"
+      ></button>
 
-      <button id="musicToggleBtn" type="button" aria-label="الموسيقى"></button>
+      <!-- الموسيقى -->
+      <button
+        id="musicToggleBtn"
+        type="button"
+        aria-label="تشغيل أو إيقاف الموسيقى"
+      ></button>
 
-      <button id="settingsBtn" type="button" aria-label="الإعدادات"></button>
+      <!-- الإعدادات -->
+      <button
+        id="settingsBtn"
+        type="button"
+        aria-label="الإعدادات"
+      ></button>
 
     </form>
+
   </main>
 
-  <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+  <!-- رسائل -->
+  <div id="statusToast" class="status-toast"></div>
 
-  <div id="settingsModal" class="mini-modal" aria-hidden="true">
-    <div class="mini-modal-box">
-      <h3>TWO WORLDS</h3>
-      <p>استمتع بعالمكما في الوضع العرضي وملء الشاشة.</p>
-      <button id="closeSettingsBtn" type="button">إغلاق</button>
+  <!-- نافذة الإعدادات -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-box">
+
+      <h2>TWO WORLDS</h2>
+
+      <p>عالمٌ صُنع ليجمعنا معًا ❤️</p>
+
+      <div class="modal-actions">
+        <button id="fullscreenBtn" type="button">
+          ملء الشاشة
+        </button>
+
+        <button id="closeSettingsBtn" type="button">
+          إغلاق
+        </button>
+      </div>
+
     </div>
   </div>
 
-  <script>
-    async function requestLandscapeMode() {
-      try {
-        if (
-          !document.fullscreenElement &&
-          document.documentElement.requestFullscreen
-        ) {
-          await document.documentElement.requestFullscreen();
-        }
-      } catch (error) {
-        console.log("Fullscreen غير مدعوم:", error);
-      }
+  <!-- الموسيقى -->
+  <audio
+    id="introMusic"
+    src="./intro-music.mp3"
+    loop
+    preload="auto"
+  ></audio>
 
-      try {
-        if (screen.orientation?.lock) {
-          await screen.orientation.lock("landscape");
-        }
-      } catch (error) {
-        console.log("Landscape lock غير مدعوم:", error);
-      }
-    }
-
-    document.getElementById("forceLandscapeBtn")
-      .addEventListener("click", requestLandscapeMode);
-
-    document.addEventListener("pointerdown", requestLandscapeMode, {
-      once: true
-    });
-  </script>
-
-  <script type="module">
-    import { auth } from "./firebase.js";
-
-    import {
-      signInWithEmailAndPassword,
-      sendPasswordResetEmail,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-    const MOHAMED_EMAIL = "mohamed@twoworlds.local";
-    const RAHMA_EMAIL = "rahma@twoworlds.local";
-
-    const USER_ALIASES = {
-      "mohamed": MOHAMED_EMAIL,
-      "محمد": MOHAMED_EMAIL,
-      "rahma": RAHMA_EMAIL,
-      "رحمة": RAHMA_EMAIL
-    };
-
-    const ALLOWED_EMAILS = new Set([
-      MOHAMED_EMAIL,
-      RAHMA_EMAIL
-    ]);
-
-    const loginForm = document.getElementById("loginForm");
-    const usernameInput = document.getElementById("usernameInput");
-    const passwordInput = document.getElementById("passwordInput");
-    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
-    const statusToast = document.getElementById("statusToast");
-
-    const introAudio = new Audio("./intro-music.mp3");
-    introAudio.loop = true;
-    introAudio.volume = 0.35;
-
-    let redirecting = false;
-
-    function showMessage(message, error = false) {
-      statusToast.textContent = message;
-      statusToast.className = error
-        ? "status-toast show error"
-        : "status-toast show";
-
-      clearTimeout(showMessage.timer);
-
-      showMessage.timer = setTimeout(() => {
-        statusToast.className = "status-toast";
-      }, 4000);
-    }
-
-    function resolveEmail(value) {
-      const cleaned = value.trim().toLowerCase();
-
-      if (cleaned.includes("@")) return cleaned;
-
-      return USER_ALIASES[cleaned] || "";
-    }
-
-    document.getElementById("togglePasswordBtn")
-      .addEventListener("click", () => {
-        const visible = passwordInput.type === "password";
-        passwordInput.type = visible ? "text" : "password";
-      });
-
-    document.getElementById("musicToggleBtn")
-      .addEventListener("click", async () => {
-        try {
-          if (introAudio.paused) {
-            await introAudio.play();
-            showMessage("تم تشغيل موسيقى البداية");
-          } else {
-            introAudio.pause();
-            showMessage("تم إيقاف الموسيقى");
-          }
-        } catch {
-          showMessage("تعذر تشغيل الموسيقى، تحقق من ملف الصوت", true);
-        }
-      });
-
-    const settingsModal = document.getElementById("settingsModal");
-
-    document.getElementById("settingsBtn")
-      .addEventListener("click", () => {
-        settingsModal.classList.add("open");
-        settingsModal.setAttribute("aria-hidden", "false");
-      });
-
-    document.getElementById("closeSettingsBtn")
-      .addEventListener("click", () => {
-        settingsModal.classList.remove("open");
-        settingsModal.setAttribute("aria-hidden", "true");
-      });
-
-    loginForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-
-      if (redirecting) return;
-
-      const email = resolveEmail(usernameInput.value);
-      const password = passwordInput.value;
-
-      if (!email) {
-        showMessage("اسم المستخدم غير صحيح", true);
-        return;
-      }
-
-      if (!password) {
-        showMessage("أدخل كلمة المرور", true);
-        return;
-      }
-
-      loginSubmitBtn.disabled = true;
-      showMessage("جاري التحقق من الحساب...");
-
-      try {
-        const result = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        const signedEmail = (result.user.email || "").toLowerCase();
-
-        if (!ALLOWED_EMAILS.has(signedEmail)) {
-          await signOut(auth);
-          showMessage("هذا الحساب غير مصرح له بالدخول", true);
-          loginSubmitBtn.disabled = false;
-          return;
-        }
-
-        redirecting = true;
-
-        showMessage("أهلاً بك في عالمكما...");
-
-        setTimeout(() => {
-          window.location.href = "./world.html";
-        }, 600);
-
-      } catch (error) {
-        console.error(error);
-        showMessage("بيانات الدخول غير صحيحة أو تعذر الاتصال", true);
-        loginSubmitBtn.disabled = false;
-      }
-    });
-
-    document.getElementById("forgotPasswordBtn")
-      .addEventListener("click", async () => {
-        const email = resolveEmail(usernameInput.value);
-
-        if (!email) {
-          showMessage("اكتب اسم المستخدم أولاً", true);
-          return;
-        }
-
-        try {
-          await sendPasswordResetEmail(auth, email);
-          showMessage("تم إرسال رابط استعادة كلمة المرور");
-        } catch (error) {
-          console.error(error);
-          showMessage("تعذر إرسال رابط الاستعادة", true);
-        }
-      });
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) return;
-
-      const email = (user.email || "").toLowerCase();
-
-      if (!ALLOWED_EMAILS.has(email)) {
-        await signOut(auth);
-      }
-    });
-  </script>
+  <!-- التطبيق -->
+  <script type="module" src="./app.js"></script>
 
 </body>
 </html>
