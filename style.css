@@ -1,4 +1,8 @@
 
+/* =====================================
+   TWO WORLDS - MAIN STYLE
+===================================== */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -25,7 +29,10 @@ body {
   inset: 0;
 }
 
-/* مساحة الشاشة */
+/* =====================================
+   LOGIN STAGE
+===================================== */
+
 .login-stage {
   position: fixed;
   inset: 0;
@@ -45,26 +52,34 @@ body {
   background: #090b1a;
 }
 
-/* الصورة بنسبة 16:9 الأصلية */
+/* =====================================
+   BACKGROUND IMAGE
+   Full browser screen like Gemini
+===================================== */
+
 .screen-frame {
   position: relative;
 
-  width: min(100dvw, 177.7778dvh);
-  height: min(100dvh, 56.25dvw);
-
-  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
 
   flex: none;
 
   background-image: url("./login-screen.png");
-  background-position: center;
+
+  background-position: center center;
   background-size: 100% 100%;
   background-repeat: no-repeat;
 
   overflow: hidden;
+
+  user-select: none;
 }
 
-/* حقول الكتابة */
+/* =====================================
+   INPUT FIELDS
+===================================== */
+
 .screen-frame input {
   position: absolute;
 
@@ -75,13 +90,12 @@ body {
 
   color: #ffffff;
 
-  font-family: "Tajawal", sans-serif;
+  font-family: "Tajawal", "Cairo", sans-serif;
   font-size: clamp(12px, 1.4vw, 22px);
 
   font-weight: 600;
 
   text-align: center;
-
   direction: rtl;
 
   border-radius: 100px;
@@ -90,12 +104,12 @@ body {
   -webkit-user-select: text;
 }
 
-/* عند الكتابة */
 .screen-frame input:focus {
   background: rgba(80, 100, 180, 0.10);
 }
 
-/* اسم المستخدم */
+/* Username */
+
 #usernameInput {
   left: 78.2%;
   top: 49.2%;
@@ -106,7 +120,8 @@ body {
   transform: translate(-50%, -50%);
 }
 
-/* كلمة المرور */
+/* Password */
+
 #passwordInput {
   left: 77.5%;
   top: 57.3%;
@@ -117,7 +132,10 @@ body {
   transform: translate(-50%, -50%);
 }
 
-/* إظهار كلمة المرور */
+/* =====================================
+   PASSWORD VISIBILITY BUTTON
+===================================== */
+
 #togglePasswordBtn {
   position: absolute;
 
@@ -135,7 +153,10 @@ body {
   cursor: pointer;
 }
 
-/* زر الدخول */
+/* =====================================
+   LOGIN BUTTON
+===================================== */
+
 #loginSubmitBtn {
   position: absolute;
 
@@ -157,7 +178,14 @@ body {
   transform: translate(-50%, -50%) scale(0.98);
 }
 
-/* استعادة كلمة المرور */
+#loginSubmitBtn:disabled {
+  cursor: wait;
+}
+
+/* =====================================
+   FORGOT PASSWORD
+===================================== */
+
 #forgotPasswordBtn {
   position: absolute;
 
@@ -175,7 +203,10 @@ body {
   cursor: pointer;
 }
 
-/* الموسيقى */
+/* =====================================
+   MUSIC BUTTON
+===================================== */
+
 #musicToggleBtn {
   position: absolute;
 
@@ -195,7 +226,10 @@ body {
   cursor: pointer;
 }
 
-/* الإعدادات */
+/* =====================================
+   SETTINGS BUTTON
+===================================== */
+
 #settingsBtn {
   position: absolute;
 
@@ -215,12 +249,10 @@ body {
   cursor: pointer;
 }
 
-/* تعطيل زر الدخول أثناء الاتصال */
-#loginSubmitBtn:disabled {
-  cursor: wait;
-}
+/* =====================================
+   STATUS TOAST
+===================================== */
 
-/* رسائل التنبيه */
 .status-toast {
   position: fixed;
 
@@ -243,7 +275,9 @@ body {
 
   color: #ffffff;
 
+  font-family: "Tajawal", "Cairo", sans-serif;
   font-size: 14px;
+
   text-align: center;
 
   display: none;
@@ -258,7 +292,10 @@ body {
   color: #ffd6df;
 }
 
-/* نافذة الإعدادات */
+/* =====================================
+   SETTINGS MODAL
+===================================== */
+
 .modal {
   position: fixed;
   inset: 0;
@@ -325,9 +362,14 @@ body {
   color: white;
 
   font-weight: bold;
+
+  cursor: pointer;
 }
 
-/* رسالة تدوير الهاتف */
+/* =====================================
+   ROTATE SCREEN MESSAGE
+===================================== */
+
 .rotate-hint {
   position: fixed;
   inset: 0;
@@ -361,6 +403,7 @@ body {
 
 .rotate-hint p {
   color: #dce5ff;
+  line-height: 1.7;
 }
 
 .rotate-icon {
@@ -379,7 +422,13 @@ body {
   color: white;
 
   font-weight: bold;
+
+  cursor: pointer;
 }
+
+/* =====================================
+   PORTRAIT MODE
+===================================== */
 
 @media (orientation: portrait) and (max-width: 900px) {
   .rotate-hint {
