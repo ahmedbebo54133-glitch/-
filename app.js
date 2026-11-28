@@ -1,119 +1,59 @@
 
-import { initializeApp } from
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
 import {
-  getAuth,
+  auth,
+  db,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
-  signOut
-} from
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-  getFirestore,
+  signOut,
+  onAuthStateChanged,
   doc,
   setDoc,
   serverTimestamp
-} from
-  "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "./firebase.js";
 
 /* =====================================
-   Firebase Configuration
-===================================== */
-
-const firebaseConfig = {
-  apiKey: "AIzaSyB4ORiqSQjr-ycX6kG_iUxHZjJjlv2Dn40",
-  authDomain: "two-worl.firebaseapp.com",
-  projectId: "two-worl",
-  storageBucket: "two-worl.firebasestorage.app",
-  messagingSenderId: "1068244917228",
-  appId: "1:1068244917228:web:4dd14da5b8beb5a59a7ec9",
-  measurementId: "G-BPGQ6B7BGF"
-};
-
-/* =====================================
-   Initialize Firebase
-===================================== */
-
-const firebaseApp = initializeApp(firebaseConfig);
-
-const auth = getAuth(firebaseApp);
-const db = getFirestore(firebaseApp);
-
-/* =====================================
-   Accounts
+   Authorized Players
 ===================================== */
 
 const ACCOUNTS = {
-  mohamed: {
+  "mpfj24gf7EUP5QrUsDRRJDFiog82": {
     username: "mohamed",
-    email: "mohamed@twoworlds.local",
     displayName: "محمد",
+    welcomeMessage: "مرحباً بك يا محمد ❤️",
     characterId: "mohamed"
   },
 
-  rahma: {
+  "j3ijDfslxngAtFFLAmJHE9QqLNJ3": {
     username: "rahma",
-    email: "rahma@twoworlds.local",
     displayName: "رحمه",
+    welcomeMessage: "مرحباً بكِ يا رحمه ❤️",
     characterId: "rahma"
   }
 };
-
-const ALLOWED_EMAILS = [
-  ACCOUNTS.mohamed.email,
-  ACCOUNTS.rahma.email
-];
 
 /* =====================================
    Elements
 ===================================== */
 
-const loginForm =
-  document.getElementById("loginForm");
+const loginForm = document.getElementById("loginForm");
+const usernameInput = document.getElementById("usernameInput");
+const passwordInput = document.getElementById("passwordInput");
+const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 
-const usernameInput =
-  document.getElementById("usernameInput");
+const musicToggleBtn = document.getElementById("musicToggleBtn");
+const settingsBtn = document.getElementById("settingsBtn");
+const settingsModal = document.getElementById("settingsModal");
+const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+const fullscreenBtn = document.getElementById("fullscreenBtn");
 
-const passwordInput =
-  document.getElementById("passwordInput");
+const rotateButton = document.getElementById("rotateButton");
+const statusToast = document.getElementById("statusToast");
+const introMusic = document.getElementById("introMusic");
 
-const loginSubmitBtn =
-  document.getElementById("loginSubmitBtn");
-
-const togglePasswordBtn =
-  document.getElementById("togglePasswordBtn");
-
-const forgotPasswordBtn =
-  document.getElementById("forgotPasswordBtn");
-
-const musicToggleBtn =
-  document.getElementById("musicToggleBtn");
-
-const settingsBtn =
-  document.getElementById("settingsBtn");
-
-const settingsModal =
-  document.getElementById("settingsModal");
-
-const closeSettingsBtn =
-  document.getElementById("closeSettingsBtn");
-
-const fullscreenBtn =
-  document.getElementById("fullscreenBtn");
-
-const rotateButton =
-  document.getElementById("rotateButton");
-
-const rotateHint =
-  document.getElementById("rotateHint");
-
-const statusToast =
-  document.getElementById("statusToast");
-
-const introMusic =
-  document.getElementById("introMusic");
+const welcomeScreen = document.getElementById("welcomeScreen");
+const welcomeName = document.getElementById("welcomeName");
 
 /* =====================================
    Notifications
@@ -136,35 +76,35 @@ function showMessage(message, error = false) {
 }
 
 /* =====================================
-   Resolve username
+   Welcome Screen
 ===================================== */
 
-function resolveAccount(value) {
-  const username = value
-    .trim()
-    .toLowerCase();
+function showWelcome(account) {
+  welcomeName.textContent = account.welcomeMessage;
 
-  if (username === "mohamed" || username === "محمد") {
-    return ACCOUNTS.mohamed;
-  }
+  welcomeScreen.classList.add("show");
+  welcomeScreen.setAttribute("aria-hidden", "false");
+}
 
-  if (
-    username === "rahma" ||
-    username === "رحمة" ||
-    username === "رحمه"
-  ) {
-    return ACCOUNTS.rahma;
-  }
+/* =====================================
+   Save Player Profile
+===================================== */
 
-  // يسمح بإدخال البريد مباشرة
-  if (username.includes("@")) {
-    const found = Object.values(ACCOUNTS)
-      .find(account => account.email === username);
+async function savePlayerProfile(user, account) {
+  const profileRef = doc(db, "users", user.uid);
 
-    return found || null;
-  }
-
-  return null;
+  await setDoc(
+    profileRef,
+    {
+      uid: user.uid,
+      email: user.email,
+      username: account.username,
+      displayName: account.displayName,
+      characterId: account.characterId,
+      lastLoginAt: serverTimestamp()
+    },
+    { merge: true }
+  );
 }
 
 /* =====================================
@@ -189,27 +129,22 @@ async function enterFullscreen() {
   }
 }
 
-rotateButton.addEventListener(
-  "click",
-  enterFullscreen
-);
-
-fullscreenBtn.addEventListener(
-  "click",
-  enterFullscreen
-);
+rotateButton.addEventListener("click", enterFullscreen);
+fullscreenBtn.addEventListener("click", enterFullscreen);
 
 /* =====================================
-   Password visibility
+   Password Visibility
 ===================================== */
 
 togglePasswordBtn.addEventListener("click", () => {
-  const isPassword =
-    passwordInput.type === "password";
+  const isPassword = passwordInput.type === "password";
 
-  passwordInput.type = isPassword
-    ? "text"
-    : "password";
+  passwordInput.type = isPassword ? "text" : "password";
+
+  togglePasswordBtn.setAttribute(
+    "aria-label",
+    isPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"
+  );
 });
 
 /* =====================================
@@ -218,27 +153,19 @@ togglePasswordBtn.addEventListener("click", () => {
 
 introMusic.volume = 0.35;
 
-musicToggleBtn.addEventListener(
-  "click",
-  async () => {
-    try {
-      if (introMusic.paused) {
-        await introMusic.play();
-
-        showMessage("تم تشغيل الموسيقى 🎵");
-      } else {
-        introMusic.pause();
-
-        showMessage("تم إيقاف الموسيقى");
-      }
-    } catch (error) {
-      showMessage(
-        "تعذر تشغيل الموسيقى",
-        true
-      );
+musicToggleBtn.addEventListener("click", async () => {
+  try {
+    if (introMusic.paused) {
+      await introMusic.play();
+      showMessage("تم تشغيل الموسيقى 🎵");
+    } else {
+      introMusic.pause();
+      showMessage("تم إيقاف الموسيقى");
     }
+  } catch (error) {
+    showMessage("تعذر تشغيل الموسيقى", true);
   }
-);
+});
 
 /* =====================================
    Settings
@@ -259,203 +186,161 @@ settingsModal.addEventListener("click", event => {
 });
 
 /* =====================================
-   Firestore Profile
-===================================== */
-
-async function savePlayerProfile(user, account) {
-  const profileRef = doc(
-    db,
-    "users",
-    user.uid
-  );
-
-  await setDoc(
-    profileRef,
-    {
-      uid: user.uid,
-      email: user.email,
-      username: account.username,
-      displayName: account.displayName,
-      characterId: account.characterId,
-      lastLoginAt: serverTimestamp()
-    },
-    {
-      merge: true
-    }
-  );
-}
-
-/* =====================================
    Login
 ===================================== */
 
 let loginInProgress = false;
 
-loginForm.addEventListener(
-  "submit",
-  async event => {
-    event.preventDefault();
+loginForm.addEventListener("submit", async event => {
+  event.preventDefault();
 
-    if (loginInProgress) return;
+  if (loginInProgress) return;
 
-    const account = resolveAccount(
-      usernameInput.value
+  const email = usernameInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email) {
+    showMessage("اكتب البريد الإلكتروني", true);
+    usernameInput.focus();
+    return;
+  }
+
+  if (!password) {
+    showMessage("اكتب كلمة المرور", true);
+    passwordInput.focus();
+    return;
+  }
+
+  loginInProgress = true;
+  loginSubmitBtn.disabled = true;
+
+  showMessage("جاري فتح بوابة عالمكما...");
+
+  try {
+    // تسجيل الدخول بالبريد الإلكتروني الحقيقي
+    const result = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
     );
 
-    const password = passwordInput.value;
+    const user = result.user;
 
+    // تحديد الشخصية باستخدام UID
+    const account = ACCOUNTS[user.uid];
+
+    // رفض الحسابات غير المعتمدة
     if (!account) {
-      showMessage(
-        "اسم المستخدم غير صحيح",
-        true
-      );
-
-      usernameInput.focus();
-      return;
+      await signOut(auth);
+      throw new Error("UNAUTHORIZED");
     }
 
-    if (!password) {
-      showMessage(
-        "اكتب كلمة المرور",
-        true
-      );
-
-      passwordInput.focus();
-      return;
-    }
-
-    loginInProgress = true;
-    loginSubmitBtn.disabled = true;
-
-    showMessage("جاري دخول عالمكما...");
-
+    // حفظ بيانات اللاعب في Firestore
     try {
-      const result =
-        await signInWithEmailAndPassword(
-          auth,
-          account.email,
-          password
-        );
-
-      const user = result.user;
-
-      // حماية الحسابين
-      if (
-        !ALLOWED_EMAILS.includes(
-          user.email.toLowerCase()
-        )
-      ) {
-        await signOut(auth);
-
-        throw new Error("UNAUTHORIZED");
-      }
-
-      // حفظ معلومات اللاعب في Firestore
-      try {
-        await savePlayerProfile(
-          user,
-          account
-        );
-      } catch (databaseError) {
-        console.error(
-          "Firestore profile error:",
-          databaseError
-        );
-      }
-
-      // حفظ هوية الشخصية للجلسة
-      sessionStorage.setItem(
-        "twoworlds_character",
-        account.characterId
-      );
-
-      sessionStorage.setItem(
-        "twoworlds_username",
-        account.username
-      );
-
-      showMessage(
-        `أهلاً ${account.displayName} ❤️`
-      );
-
-      setTimeout(() => {
-        window.location.href = "./world.html";
-      }, 1000);
-
-    } catch (error) {
-      console.error(error);
-
-      if (error.message === "UNAUTHORIZED") {
-        showMessage(
-          "هذا الحساب غير مسموح له بالدخول",
-          true
-        );
-      } else {
-        showMessage(
-          "اسم المستخدم أو كلمة المرور غير صحيحة",
-          true
-        );
-      }
-
-      loginInProgress = false;
-      loginSubmitBtn.disabled = false;
+      await savePlayerProfile(user, account);
+    } catch (databaseError) {
+      console.error("Firestore profile error:", databaseError);
     }
+
+    // حفظ هوية اللاعب في الجلسة
+    sessionStorage.setItem(
+      "twoworlds_character",
+      account.characterId
+    );
+
+    sessionStorage.setItem(
+      "twoworlds_username",
+      account.username
+    );
+
+    // عرض رسالة الترحيب
+    showWelcome(account);
+
+    // الانتقال إلى العالم
+    setTimeout(() => {
+      window.location.href = "./world.html";
+    }, 1800);
+
+  } catch (error) {
+    console.error("Login error:", error);
+
+    if (error.message === "UNAUTHORIZED") {
+      showMessage("هذا الحساب غير مسموح له بدخول العالم", true);
+
+    } else if (
+      error.code === "auth/invalid-credential" ||
+      error.code === "auth/wrong-password" ||
+      error.code === "auth/user-not-found" ||
+      error.code === "auth/invalid-email"
+    ) {
+      showMessage("البريد الإلكتروني أو كلمة المرور غير صحيحة", true);
+
+    } else if (error.code === "auth/too-many-requests") {
+      showMessage("محاولات كثيرة، حاول مرة أخرى لاحقاً", true);
+
+    } else if (error.code === "auth/network-request-failed") {
+      showMessage("تحقق من اتصال الإنترنت", true);
+
+    } else {
+      showMessage("حدث خطأ أثناء تسجيل الدخول، حاول مرة أخرى", true);
+    }
+
+    loginInProgress = false;
+    loginSubmitBtn.disabled = false;
   }
-);
+});
 
 /* =====================================
    Password Recovery
 ===================================== */
 
-forgotPasswordBtn.addEventListener(
-  "click",
-  async () => {
-    const account = resolveAccount(
-      usernameInput.value
-    );
+forgotPasswordBtn.addEventListener("click", async () => {
+  const email = usernameInput.value.trim();
 
-    if (!account) {
-      showMessage(
-        "اكتب اسم المستخدم أولاً",
-        true
-      );
+  if (!email) {
+    showMessage("اكتب بريدك الإلكتروني أولاً", true);
+    usernameInput.focus();
+    return;
+  }
 
-      return;
-    }
+  try {
+    await sendPasswordResetEmail(auth, email);
 
-    try {
-      await sendPasswordResetEmail(
-        auth,
-        account.email
-      );
+    showMessage("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك");
 
-      showMessage(
-        "تم إرسال رابط إعادة تعيين كلمة المرور"
-      );
+  } catch (error) {
+    console.error("Password recovery error:", error);
 
-    } catch (error) {
-      console.error(error);
+    if (error.code === "auth/invalid-email") {
+      showMessage("صيغة البريد الإلكتروني غير صحيحة", true);
 
-      showMessage(
-        "تعذر إرسال رابط استعادة كلمة المرور",
-        true
-      );
+    } else if (error.code === "auth/user-not-found") {
+      showMessage("لا يوجد حساب مرتبط بهذا البريد", true);
+
+    } else {
+      showMessage("تعذر إرسال رابط استعادة كلمة المرور", true);
     }
   }
-);
+});
 
 /* =====================================
-   Logout unauthorized accounts
+   Auth Protection
 ===================================== */
 
-auth.onAuthStateChanged(async user => {
+onAuthStateChanged(auth, async user => {
   if (!user) return;
 
-  const email =
-    (user.email || "").toLowerCase();
+  // التأكد من أن الحساب ضمن الحسابين المعتمدين
+  if (!ACCOUNTS[user.uid]) {
+    try {
+      await signOut(auth);
 
-  if (!ALLOWED_EMAILS.includes(email)) {
-    await signOut(auth);
+      sessionStorage.removeItem("twoworlds_character");
+      sessionStorage.removeItem("twoworlds_username");
+
+    } catch (error) {
+      console.error("Unauthorized signout error:", error);
+    }
   }
 });
 
@@ -464,4 +349,4 @@ auth.onAuthStateChanged(async user => {
 ===================================== */
 
 console.log("TWO WORLDS initialized");
-console.log("Firebase connected");
+console.log("Firebase authentication initialized");

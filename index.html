@@ -1,20 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1.0,
-    maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   >
-
   <meta name="theme-color" content="#090b1a">
   <meta name="screen-orientation" content="landscape">
-
   <title>TWO WORLDS</title>
-
   <link rel="stylesheet" href="./style.css">
 </head>
 
@@ -25,7 +19,6 @@
     <div class="rotate-icon">↻</div>
     <h2>TWO WORLDS</h2>
     <p>أدر هاتفك بالعرض لتعيش عالمكما معًا</p>
-
     <button id="rotateButton" type="button">
       تشغيل الوضع العرضي
     </button>
@@ -33,19 +26,18 @@
 
   <!-- شاشة الدخول -->
   <main class="login-stage">
+    <form id="loginForm" class="screen-frame" autocomplete="on">
 
-    <form id="loginForm" class="screen-frame" autocomplete="off">
-
-      <!-- اسم المستخدم -->
       <input
         id="usernameInput"
-        type="text"
+        type="email"
         autocomplete="username"
-        aria-label="اسم المستخدم"
+        aria-label="البريد الإلكتروني"
+        inputmode="email"
+        dir="ltr"
         spellcheck="false"
       >
 
-      <!-- كلمة المرور -->
       <input
         id="passwordInput"
         type="password"
@@ -53,35 +45,30 @@
         aria-label="كلمة المرور"
       >
 
-      <!-- إظهار وإخفاء كلمة المرور -->
       <button
         id="togglePasswordBtn"
         type="button"
         aria-label="إظهار كلمة المرور"
       ></button>
 
-      <!-- زر الدخول -->
       <button
         id="loginSubmitBtn"
         type="submit"
         aria-label="دخول إلى عالمنا"
       ></button>
 
-      <!-- استعادة كلمة المرور -->
       <button
         id="forgotPasswordBtn"
         type="button"
         aria-label="استعادة كلمة المرور"
       ></button>
 
-      <!-- الموسيقى -->
       <button
         id="musicToggleBtn"
         type="button"
         aria-label="تشغيل أو إيقاف الموسيقى"
       ></button>
 
-      <!-- الإعدادات -->
       <button
         id="settingsBtn"
         type="button"
@@ -89,18 +76,26 @@
       ></button>
 
     </form>
-
   </main>
 
-  <!-- رسائل -->
-  <div id="statusToast" class="status-toast"></div>
+  <!-- رسائل التنبيه -->
+  <div id="statusToast" class="status-toast" role="status"></div>
+
+  <!-- شاشة الترحيب -->
+  <div id="welcomeScreen" class="welcome-screen" aria-hidden="true">
+    <div class="welcome-content">
+      <div class="welcome-symbol">✦</div>
+      <p class="welcome-small">TWO WORLDS</p>
+      <h1 id="welcomeName">مرحباً بك</h1>
+      <p class="welcome-subtitle">عاد أحد النجمين إلى عالمه ❤️</p>
+      <div class="welcome-line"></div>
+    </div>
+  </div>
 
   <!-- نافذة الإعدادات -->
   <div id="settingsModal" class="modal">
     <div class="modal-box">
-
       <h2>TWO WORLDS</h2>
-
       <p>عالمٌ صُنع ليجمعنا معًا ❤️</p>
 
       <div class="modal-actions">
@@ -112,7 +107,6 @@
           إغلاق
         </button>
       </div>
-
     </div>
   </div>
 
@@ -124,7 +118,6 @@
     preload="auto"
   ></audio>
 
-  <!-- التطبيق -->
   <script type="module" src="./app.js"></script>
 
 </body>
